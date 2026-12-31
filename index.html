@@ -1,196 +1,830 @@
+ 
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>外婆方块</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7967d8">
+<title>Grandma's Happy Blocks</title>
+
 <style>
-body {
-  font-family: Arial,sans-serif;
-  background:#f3f5fa;
-  text-align:center;
-  color:#34415b;
-  margin:0;
-  padding:18px 8px;
+:root {
+  --bg1:#d9f4ff;
+  --bg2:#f9e2ff;
 }
-h1 {color:#5877b8}
-.score {
-  font-size:20px;
-  margin:12px;
-  font-weight:bold;
-}
-#board {
-  display:grid;
-  grid-template-columns:repeat(8,1fr);
-  gap:4px;
-  width:min(94vw,420px);
-  aspect-ratio:1;
-  margin:15px auto;
-  background:#dce2ef;
-  padding:5px;
+* {
   box-sizing:border-box;
-  border-radius:12px;
+  -webkit-tap-highlight-color:transparent;
 }
-.cell {
-  background:white;
-  border-radius:5px;
+html,body {
+  margin:0;
+  width:100%;
+  min-height:100%;
+  font-family:Arial,Helvetica,sans-serif;
+  overscroll-behavior:none;
 }
-.cell.filled {background:#638edb}
-#pieces {
-  display:flex;
-  justify-content:space-around;
-  margin:20px auto;
-  max-width:420px;
-}
-.piece {
-  display:grid;
-  gap:3px;
-  padding:8px;
-  border:2px solid transparent;
-  border-radius:8px;
-  cursor:pointer;
-}
-.piece.selected {border-color:#5877b8}
-.block {
-  width:23px;
-  height:23px;
-  border-radius:4px;
-  background:#ef995f;
+body {
+  min-height:100vh;
+  min-height:100dvh;
+  color:#42385f;
+  background:linear-gradient(145deg,var(--bg1),var(--bg2));
+  overflow-x:hidden;
 }
 button {
-  padding:13px 25px;
-  font-size:17px;
   border:0;
-  border-radius:12px;
-  background:#5877b8;
+  font:inherit;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.screen {
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px 14px;
+}
+.hidden {display:none!important}
+#startScreen {
+  text-align:center;
+  gap:18px;
+}
+.logo {
+  font-size:clamp(42px,10vw,66px);
+  filter:drop-shadow(0 5px 4px #7867d944);
+}
+h1 {
+  font-size:clamp(30px,7vw,48px);
+  line-height:1.05;
+  margin:0;
+  color:#5947a8;
+  text-shadow:0 3px 0 #fff;
+}
+.subtitle {
+  font-size:17px;
+  color:#766b9b;
+  margin:0;
+}
+.start-card {
+  width:min(420px,94vw);
+  padding:28px 20px;
+  border-radius:28px;
+  background:#ffffffc9;
+  box-shadow:0 12px 35px #6955a522;
+}
+.big-button {
+  width:100%;
+  border-radius:18px;
+  padding:17px 20px;
+  background:linear-gradient(135deg,#8c7af0,#6a8ff0);
   color:white;
+  font-size:21px;
+  font-weight:900;
+  box-shadow:0 6px 0 #594cba;
+}
+.big-button:active {
+  transform:translateY(3px);
+  box-shadow:0 3px 0 #594cba;
+}
+.small-button {
+  border-radius:14px;
+  padding:11px 15px;
+  background:#ffffffd9;
+  color:#6656a6;
+  font-weight:800;
+  box-shadow:0 3px 10px #584b8420;
+}
+.start-actions {
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+#gameScreen {
+  justify-content:flex-start;
+  gap:12px;
+  padding-top:max(12px,env(safe-area-inset-top));
+  padding-bottom:max(15px,env(safe-area-inset-bottom));
+}
+.game-header {
+  width:min(540px,100%);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.game-title {
+  font-size:21px;
+  font-weight:900;
+  color:#5947a8;
+}
+.header-buttons {
+  display:flex;
+  gap:7px;
+}
+.score-panel {
+  width:min(540px,100%);
+  display:flex;
+  justify-content:center;
+  gap:12px;
+}
+.score-box {
+  flex:1;
+  max-width:180px;
+  text-align:center;
+  padding:9px 8px;
+  background:#ffffffc9;
+  border-radius:15px;
+  box-shadow:0 3px 12px #594b8620;
+}
+.score-label {
+  font-size:12px;
+  font-weight:800;
+  color:#8378a8;
+  letter-spacing:1px;
+}
+.score-number {
+  font-size:25px;
+  font-weight:900;
+  color:#5947a8;
+  margin-top:3px;
+  font-variant-numeric:tabular-nums;
+}
+.board-wrap {
+  width:min(92vw,440px);
+  aspect-ratio:1;
+  padding:8px;
+  border-radius:19px;
+  background:#ffffffbd;
+  box-shadow:0 8px 22px #594b8622;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#board {
+  width:100%;
+  height:100%;
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  grid-template-rows:repeat(8,1fr);
+  gap:4px;
+  touch-action:none;
+}
+.cell {
+  min-width:0;
+  min-height:0;
+  border-radius:7px;
+  background:#d9d8ed;
+  position:relative;
+  transition:background .06s ease;
+}
+.cell.filled {
+  background:var(--block-color);
+  box-shadow:inset 0 -3px 0 #00000018,inset 0 2px 0 #ffffff50;
+}
+.cell.preview-valid {
+  background:#56dc91!important;
+  box-shadow:inset 0 0 0 2px #1eb66c;
+}
+.cell.preview-invalid {
+  background:#ff777d!important;
+  box-shadow:inset 0 0 0 2px #e94a5a;
+}
+.tray-title {
+  font-weight:900;
+  color:#6556a2;
+  font-size:15px;
+  margin:2px 0 0;
+}
+#tray {
+  width:min(540px,100%);
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.piece-slot {
+  min-width:0;
+  min-height:104px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  border-radius:16px;
+  background:#ffffffb8;
+  box-shadow:0 4px 12px #594b8618;
+  padding:8px 3px;
+  position:relative;
+}
+.piece-slot.empty {opacity:.35}
+.piece {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  width:min(100%,104px);
+  aspect-ratio:1;
+  gap:3px;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+}
+.piece-cell {
+  border-radius:5px;
+  min-width:0;
+  min-height:0;
+  pointer-events:none;
+}
+.piece-cell.on {
+  background:var(--piece-color);
+  box-shadow:inset 0 -2px 0 #00000018,inset 0 2px 0 #ffffff55;
+}
+.piece-slot.used::after {
+  content:"✓";
+  position:absolute;
+  font-size:30px;
+  font-weight:900;
+  color:#46bd83;
+}
+.game-hint {
+  color:#756b99;
+  font-size:12px;
+  text-align:center;
+  margin:0;
+}
+#dragGhost {
+  position:fixed;
+  z-index:1000;
+  pointer-events:none;
+  display:grid;
+  gap:4px;
+  opacity:.96;
+  filter:drop-shadow(0 7px 8px #33245a44);
+  transform:translateZ(0);
+}
+#celebration {
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:#39245b55;
+  pointer-events:none;
+  opacity:0;
+}
+#celebration.show {opacity:1}
+#celebrationWord {
+  max-width:96vw;
+  text-align:center;
+  color:#fff;
+  font-size:clamp(42px,12vw,88px);
+  font-weight:1000;
+  line-height:1.05;
+  padding:15px;
+  text-shadow:0 5px 0 #7453be,0 10px 25px #21123e88;
+  animation:celebratePop .3s ease-out both;
+}
+#celebrationStars {
+  font-size:clamp(28px,8vw,48px);
+  animation:starFloat .3s ease-in-out infinite alternate;
+}
+@keyframes celebratePop {
+  0% {transform:scale(.35) rotate(-8deg);opacity:0}
+  65% {transform:scale(1.12) rotate(2deg);opacity:1}
+  100% {transform:scale(1) rotate(0);opacity:1}
+}
+@keyframes starFloat {
+  from {transform:translateY(4px)}
+  to {transform:translateY(-4px)}
+}
+.overlay {
+  position:fixed;
+  inset:0;
+  z-index:1500;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#38265c88;
+  backdrop-filter:blur(5px);
+}
+.dialog {
+  width:min(360px,92vw);
+  padding:27px 20px;
+  border-radius:25px;
+  background:white;
+  text-align:center;
+  box-shadow:0 15px 40px #21123e55;
+}
+.dialog h2 {
+  font-size:34px;
+  color:#6955c1;
+  margin:0 0 10px;
+}
+.dialog p {
+  color:#766b9b;
+  font-size:17px;
+  margin:8px 0 20px;
+}
+.dialog .big-button {margin-top:8px}
+@media(max-height:720px) {
+  #gameScreen {gap:7px;padding-top:7px}
+  .board-wrap {width:min(83vw,350px)}
+  .piece-slot {min-height:82px}
+  .piece {width:min(100%,82px)}
+  .score-number {font-size:21px}
+}
+@media(min-width:700px) {
+  .board-wrap {width:min(62vw,440px)}
 }
 </style>
 </head>
+
 <body>
-<h1>🧩 外婆方块</h1>
-<div class="score">
-  分数：<span id="score">0</span>
-  <br>
-  最高分：<span id="best">0</span>
+
+<section id="startScreen" class="screen">
+  <div class="logo">🌸🧩🌈</div>
+  <h1>Grandma's<br>Happy Blocks</h1>
+  <p class="subtitle">A little game full of happiness!</p>
+  <div class="start-card">
+    <button id="startButton" class="big-button">▶ START GAME</button>
+    <div class="start-actions">
+      <button id="startSoundButton" class="small-button">🔊 Sound ON</button>
+    </div>
+    <p class="subtitle" style="font-size:13px;margin-top:18px">
+      Drag the blocks • Fill rows and columns • Have fun!
+    </p>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen hidden">
+  <div class="game-header">
+    <div class="game-title">🌈 Happy Blocks</div>
+    <div class="header-buttons">
+      <button id="soundButton" class="small-button">🔊</button>
+      <button id="menuButton" class="small-button">⌂ Menu</button>
+    </div>
+  </div>
+  <div class="score-panel">
+    <div class="score-box">
+      <div class="score-label">SCORE</div>
+      <div id="score" class="score-number">0</div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">BEST</div>
+      <div id="best" class="score-number">0</div>
+    </div>
+  </div>
+  <div class="board-wrap">
+    <div id="board"></div>
+  </div>
+  <div class="tray-title">✨ Choose your blocks ✨</div>
+  <div id="tray"></div>
+  <p class="game-hint">Drag a block onto the board. Fill a full row or column!</p>
+</section>
+
+<div id="dragGhost" class="hidden"></div>
+
+<div id="celebration">
+  <div id="celebrationStars">✨ ⭐ ✨</div>
+  <div id="celebrationWord">FANTASTIC!</div>
+  <div id="celebrationStars">🌟 🎉 🌟</div>
 </div>
 
-<div id="board"></div>
-<div id="pieces"></div>
-<p>先选择下面的方块，再点击棋盘放置。</p>
-<button onclick="restart()">重新开始</button>
+<div id="gameOver" class="overlay hidden">
+  <div class="dialog">
+    <div style="font-size:48px">🌷</div>
+    <h2>GAME OVER</h2>
+    <p>Wonderful playing!</p>
+    <p>Your score: <strong id="finalScore">0</strong></p>
+    <button id="restartButton" class="big-button">🔄 NEW GAME</button>
+    <button id="gameOverMenu" class="small-button" style="margin-top:13px">⌂ Main Menu</button>
+  </div>
+</div>
 
 <script>
-const N=8;
-let board=Array.from({length:N},()=>Array(N).fill(0));
-let score=0;
-let best=Number(localStorage.getItem("grandmaBest")||0);
-let pieces=[];
-let selected=-1;
+(() => {
+"use strict";
 
-const shapes=[
- [[0,0]],
- [[0,0],[1,0]],
- [[0,0],[1,0],[2,0]],
- [[0,0],[0,1],[0,2]],
- [[0,0],[1,0],[0,1],[1,1]],
- [[0,0],[1,0],[2,0],[0,1]],
- [[0,0],[0,1],[1,1],[2,1]],
- [[0,0],[1,0],[2,0],[1,1]],
- [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]
+const SIZE = 8;
+const SAVE_KEY = "grandmaBlocksSaveV1";
+const BEST_KEY = "grandmaBlocksBest";
+
+const themes = [
+  ["#d9f4ff","#f9e2ff"],
+  ["#fff0cf","#ffe0e7"],
+  ["#d8f6df","#e2e4ff"],
+  ["#dff5f5","#fce4ff"],
+  ["#ffe5c9","#e3e8ff"],
+  ["#e4f1ff","#fff0f5"]
 ];
 
-function newPieces(){
- pieces=Array.from({length:3},()=>({
- shape:shapes[Math.floor(Math.random()*shapes.length)]
- }));
- selected=-1;
- render();
-}
+const colors = [
+  "#ff718a","#ffb347","#ffd84d",
+  "#63c9a5","#55b9f2","#9b83f4",
+  "#f27fc7","#7ccee1","#a5d66f"
+];
 
-function render(){
- document.getElementById("score").textContent=score;
- document.getElementById("best").textContent=best;
+const shapes = [
+  [[0,0]],
+  [[0,0],[0,1]],
+  [[0,0],[1,0]],
+  [[0,0],[0,1],[0,2]],
+  [[0,0],[1,0],[2,0]],
+  [[0,0],[0,1],[1,0],[1,1]],
+  [[0,0],[0,1],[0,2],[0,3]],
+  [[0,0],[1,0],[2,0],[3,0]],
+  [[0,0],[0,1],[0,2],[1,0]],
+  [[0,0],[1,0],[1,1],[1,2]],
+  [[0,0],[0,1],[1,1],[2,1]],
+  [[0,1],[1,0],[1,1],[2,1]],
+  [[0,0],[0,1],[0,2],[1,1]],
+  [[0,0],[1,0],[2,0],[2,1]],
+  [[0,1],[1,1],[2,0],[2,1]],
+  [[0,0],[0,1],[1,1],[1,2]],
+  [[0,1],[0,2],[1,0],[1,1]],
+  [[0,0],[1,0],[1,1],[2,1]],
+  [[0,1],[1,0],[1,1],[2,0]],
+  [[0,0],[0,1],[0,2],[1,0],[2,0]],
+  [[0,0],[0,1],[0,2],[1,2],[2,2]],
+  [[0,0],[1,0],[2,0],[2,1],[2,2]]
+];
 
- const b=document.getElementById("board");
- b.innerHTML="";
- board.forEach((row,r)=>row.forEach((v,c)=>{
-  const cell=document.createElement("div");
-  cell.className="cell"+(v?" filled":"");
-  cell.onclick=()=>place(r,c);
-  b.appendChild(cell);
- }));
+let board = [];
+let pieces = [];
+let score = 0;
+let best = Number(localStorage.getItem(BEST_KEY) || 0);
+let currentTheme = 0;
+let gameEnded = false;
+let soundOn = true;
+let audioContext = null;
+let drag = null;
+let celebrateTimer = null;
 
- const p=document.getElementById("pieces");
- p.innerHTML="";
- pieces.forEach((item,i)=>{
-  const el=document.createElement("div");
-  el.className="piece"+(selected===i?" selected":"");
-  const w=Math.max(...item.shape.map(x=>x[0]))+1;
-  const h=Math.max(...item.shape.map(x=>x[1]))+1;
-  el.style.gridTemplateColumns=`repeat(${w},23px)`;
-  el.style.gridTemplateRows=`repeat(${h},23px)`;
-  for(let j=0;j<w*h;j++){
-   const block=document.createElement("div");
-   if(item.shape.some(x=>x[0]===j%w&&x[1]===Math.floor(j/w))){
-    block.className="block";
-   }
-   el.appendChild(block);
+const startScreen = document.getElementById("startScreen");
+const gameScreen = document.getElementById("gameScreen");
+const startButton = document.getElementById("startButton");
+const startSoundButton = document.getElementById("startSoundButton");
+const soundButton = document.getElementById("soundButton");
+const menuButton = document.getElementById("menuButton");
+const boardElement = document.getElementById("board");
+const trayElement = document.getElementById("tray");
+const scoreElement = document.getElementById("score");
+const bestElement = document.getElementById("best");
+const ghost = document.getElementById("dragGhost");
+const celebration = document.getElementById("celebration");
+const celebrationWord = document.getElementById("celebrationWord");
+const gameOver = document.getElementById("gameOver");
+
+function initAudio() {
+  if (!audioContext) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) audioContext = new AudioCtx();
   }
-  el.onclick=()=>{selected=i;render();};
-  p.appendChild(el);
- });
+  if (audioContext && audioContext.state === "suspended") {
+    audioContext.resume().catch(() => {});
+  }
 }
 
-function place(r,c){
- if(selected<0||!pieces[selected])return;
- const shape=pieces[selected].shape;
- if(!shape.every(([x,y])=>
-  r+y<N&&c+x<N&&!board[r+y][c+x]))return;
+function tone(freq,duration,type="sine",volume=.08,delay=0) {
+  if (!soundOn) return;
+  initAudio();
+  if (!audioContext) return;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const start = audioContext.currentTime+delay;
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(volume,start);
+  gain.gain.exponentialRampToValueAtTime(.001,start+duration);
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start(start);
+  osc.stop(start+duration);
+}
 
- shape.forEach(([x,y])=>board[r+y][c+x]=1);
- score+=shape.length;
+function playSound(kind) {
+  if (!soundOn) return;
+  if (kind==="place") {
+    tone(440,.09,"sine",.07);
+    tone(620,.12,"sine",.06,.06);
+  } else if (kind==="clear") {
+    tone(523,.15,"triangle",.09);
+    tone(659,.18,"triangle",.09,.10);
+    tone(784,.22,"triangle",.08,.20);
+  } else if (kind==="new") {
+    tone(523,.13,"sine",.07);
+    tone(659,.13,"sine",.07,.12);
+    tone(784,.2,"sine",.07,.24);
+  } else if (kind==="over") {
+    tone(392,.2,"triangle",.06);
+    tone(330,.25,"triangle",.06,.2);
+  } else if (kind==="celebrate") {
+    tone(659,.09,"triangle",.08);
+    tone(784,.10,"triangle",.08,.07);
+    tone(988,.13,"triangle",.07,.14);
+  }
+}
 
- let rows=[],cols=[];
- for(let i=0;i<N;i++){
-  if(board[i].every(Boolean))rows.push(i);
-  if(board.every(row=>row[i]))cols.push(i);
- }
- rows.forEach(i=>board[i].fill(0));
- cols.forEach(i=>board.forEach(row=>row[i]=0));
- score+=(rows.length+cols.length)*N;
+function updateSoundButtons() {
+  const label = soundOn ? "🔊 Sound ON" : "🔇 Sound OFF";
+  startSoundButton.textContent = label;
+  soundButton.textContent = soundOn ? "🔊" : "🔇";
+}
 
- best=Math.max(best,score);
- localStorage.setItem("grandmaBest",best);
- pieces[selected]=null;
- selected=-1;
+function toggleSound() {
+  soundOn = !soundOn;
+  if (soundOn) {
+    initAudio();
+    playSound("place");
+  }
+  updateSoundButtons();
+}
 
- if(pieces.every(x=>x===null))newPieces();
- else {
+function applyTheme(index) {
+  currentTheme = index;
+  const t = themes[index] || themes[0];
+  document.documentElement.style.setProperty("--bg1",t[0]);
+  document.documentElement.style.setProperty("--bg2",t[1]);
+}
+
+function saveGame() {
+  try {
+    const data = {
+      version:1,board,pieces,score,currentTheme,gameEnded
+    };
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+    localStorage.setItem(BEST_KEY,String(best));
+  } catch(e) {
+    console.warn("Could not save game",e);
+  }
+}
+
+function isValidSave(data) {
+  if (!data || data.version!==1) return false;
+  if (!Array.isArray(data.board) || data.board.length!==SIZE) return false;
+  if (!data.board.every(row=>Array.isArray(row)&&row.length===SIZE)) return false;
+  if (!Array.isArray(data.pieces)||data.pieces.length!==3) return false;
+  if (!Number.isFinite(data.score)||data.score<0) return false;
+
+  for (const row of data.board) {
+    for (const cell of row) {
+      if (cell!==null && typeof cell!=="string") return false;
+    }
+  }
+
+  for (const p of data.pieces) {
+    if (p===null) continue;
+    if (!Array.isArray(p.shape)||typeof p.color!=="string") return false;
+    if (!p.shape.every(c=>
+      Array.isArray(c)&&c.length===2&&
+      Number.isInteger(c[0])&&Number.isInteger(c[1])&&
+      c[0]>=0&&c[0]<4&&c[1]>=0&&c[1]<4
+    )) return false;
+  }
+  return true;
+}
+
+function loadSavedGame() {
+  try {
+    const raw=localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data=JSON.parse(raw);
+    if (!isValidSave(data)) return false;
+    board=data.board;
+    pieces=data.pieces;
+    score=data.score;
+    currentTheme=Number.isInteger(data.currentTheme)?
+      Math.max(0,Math.min(themes.length-1,data.currentTheme)):0;
+    gameEnded=Boolean(data.gameEnded);
+    best=Math.max(best,Number(localStorage.getItem(BEST_KEY)||0));
+    applyTheme(currentTheme);
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+function emptyBoard() {
+  return Array.from({length:SIZE},()=>Array(SIZE).fill(null));
+}
+
+function randomPiece() {
+  const shape=shapes[Math.floor(Math.random()*shapes.length)];
+  return {
+    shape:shape.map(c=>[c[0],c[1]]),
+    color:colors[Math.floor(Math.random()*colors.length)]
+  };
+}
+
+function newPieces() {
+  pieces=[randomPiece(),randomPiece(),randomPiece()];
+}
+
+function newGame() {
+  board=emptyBoard();
+  score=0;
+  gameEnded=false;
+  currentTheme=Math.floor(Math.random()*themes.length);
+  applyTheme(currentTheme);
+  newPieces();
+  gameOver.classList.add("hidden");
+  hideCelebration();
+  saveGame();
   render();
-  if(!canMove())setTimeout(()=>{
-   alert("游戏结束！本局分数："+score);
-  },100);
- }
- render();
+  playSound("new");
 }
 
-function canMove(){
- return pieces.some(piece=>piece&&
-  board.some((row,r)=>row.some((v,c)=>
-   piece.shape.every(([x,y])=>
-    r+y<N&&c+x<N&&!board[r+y][c+x])
-  ))
- );
+function startGame() {
+  initAudio();
+  startScreen.classList.add("hidden");
+  gameScreen.classList.remove("hidden");
+
+  const restored=loadSavedGame();
+  if (!restored) {
+    newGame();
+  } else {
+    render();
+    if (gameEnded) showGameOver();
+    else if (!hasAnyMove()) endGame();
+  }
 }
 
-function restart(){
- board=Array.from({length:N},()=>Array(N).fill(0));
- score=0;
- newPieces();
+function renderBoard() {
+  boardElement.innerHTML="";
+  for (let r=0;r<SIZE;r++) {
+    for (let c=0;c<SIZE;c++) {
+      const cell=document.createElement("div");
+      cell.className="cell";
+      cell.dataset.row=r;
+      cell.dataset.col=c;
+      if (board[r][c]) {
+        cell.classList.add("filled");
+        cell.style.setProperty("--block-color",board[r][c]);
+      }
+      boardElement.appendChild(cell);
+    }
+  }
 }
 
-newPieces();
-</script>
-</body>
-</html>
+function renderTray() {
+  trayElement.innerHTML="";
+  pieces.forEach((piece,index)=>{
+    const slot=document.createElement("div");
+    slot.className="piece-slot";
+    if (!piece) {
+      slot.classList.add("empty","used");
+      trayElement.appendChild(slot);
+      return;
+    }
+
+    const mini=document.createElement("div");
+    mini.className="piece";
+    mini.dataset.index=index;
+    mini.style.setProperty("--piece-color",piece.color);
+    const occupied=new Set(piece.shape.map(p=>p[0]+","+p[1]));
+
+    for (let r=0;r<4;r++) {
+      for (let c=0;c<4;c++) {
+        const cell=document.createElement("div");
+        cell.className="piece-cell";
+        if (occupied.has(r+","+c)) cell.classList.add("on");
+        mini.appendChild(cell);
+      }
+    }
+    mini.addEventListener("pointerdown",onPointerDown);
+    slot.appendChild(mini);
+    trayElement.appendChild(slot);
+  });
+}
+
+function renderScore() {
+  scoreElement.textContent=score.toLocaleString();
+  bestElement.textContent=best.toLocaleString();
+}
+
+function render() {
+  renderBoard();
+  renderTray();
+  renderScore();
+}
+
+function canPlace(shape,originR,originC) {
+  for (const [r,c] of shape) {
+    const rr=originR+r;
+    const cc=originC+c;
+    if (rr<0||rr>=SIZE||cc<0||cc>=SIZE) return false;
+    if (board[rr][cc]!==null) return false;
+  }
+  return true;
+}
+
+function placePiece(piece,originR,originC) {
+  if (!canPlace(piece.shape,originR,originC)) return false;
+
+  for (const [r,c] of piece.shape) {
+    board[originR+r][originC+c]=piece.color;
+  }
+
+  score+=piece.shape.length;
+  playSound("place");
+
+  const rows=[];
+  const cols=[];
+
+  for (let r=0;r<SIZE;r++) {
+    if (board[r].every(v=>v!==null)) rows.push(r);
+  }
+
+  for (let c=0;c<SIZE;c++) {
+    let full=true;
+    for (let r=0;r<SIZE;r++) {
+      if (board[r][c]===null) {full=false;break;}
+    }
+    if (full) cols.push(c);
+  }
+
+  const totalCleared=rows.length+cols.length;
+
+  if (totalCleared>0) {
+    const clearSet=new Set();
+    rows.forEach(r=>{
+      for (let c=0;c<SIZE;c++) clearSet.add(r+","+c);
+    });
+    cols.forEach(c=>{
+      for (let r=0;r<SIZE;r++) clearSet.add(r+","+c);
+    });
+    clearSet.forEach(key=>{
+      const [r,c]=key.split(",").map(Number);
+      board[r][c]=null;
+    });
+    score+=totalCleared*10+clearSet.size*2;
+    showCelebration(totalCleared);
+    playSound("clear");
+  }
+
+  if (score>best) best=score;
+  return true;
+}
+
+const celebrationWords={
+  1:["NICE!","GOOD JOB!","WELL DONE!"],
+  2:["PERFECT!","FANTASTIC!","BRILLIANT!"],
+  3:["AMAZING!","WONDERFUL!","FANTASTIC!"],
+  4:["UNBELIEVABLE!","INCREDIBLE!","AMAZING!"],
+  5:["UNBELIEVABLE!","INCREDIBLE!","AWESOME!"],
+  6:["UNBELIEVABLE!","WONDERFUL!","LEGENDARY!"]
+};
+
+function showCelebration(count) {
+  const level=Math.min(count,6);
+  const choices=celebrationWords[level]||celebrationWords[6];
+  celebrationWord.textContent=choices[Math.floor(Math.random()*choices.length)];
+
+  clearTimeout(celebrateTimer);
+  celebration.classList.add("show");
+
+  celebrationWord.style.animation="none";
+  void celebrationWord.offsetWidth;
+  celebrationWord.style.animation="";
+
+  playSound("celebrate");
+
+  celebrateTimer=setTimeout(hideCelebration,300);
+}
+
+function hideCelebration() {
+  clearTimeout(celebrateTimer);
+  celebration.classList.remove("show");
+}
+
+function getBoardCellSize() {
+  const rect=boardElement.getBoundingClientRect();
+  const style=getComputedStyle(boardElement);
+  const gap=parseFloat(style.gap)||0;
+  return (rect.width-gap*(SIZE-1))/SIZE;
+}
+
+function onPointerDown(event) {
+  if (gameEnded) return;
+  if (event.pointerType==="mouse"&&event.button!==0) return;
+
+  const mini=event.currentTarget;
+  const index=Number(mini.dataset.index);
+  const piece=pieces[index];
+  if (!piece) return;
+
+  event.preventDefault();
+  initAudio();
+
+  const rect=mini.getBoundingClientRect();
+  const x=event.clientX-rect.left;
+  const y=event.clientY-rect.top;
+  const gridCellW=rect.width/4;
+  const gridCellH=rect.height/4;
+  const grabC=Math.max(0,Math.min(3,Math.floor(x/gridCellW)));
+  const grabR=Math.max(0,Math.min(3,Math.floor(y/gridCellH)));
+
+  const grabbedCell=p
