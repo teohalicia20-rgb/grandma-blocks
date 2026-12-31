@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外婆方块</title>
+<style>
+body {
+  font-family: Arial,sans-serif;
+  background:#f3f5fa;
+  text-align:center;
+  color:#34415b;
+  margin:0;
+  padding:18px 8px;
+}
+h1 {color:#5877b8}
+.score {
+  font-size:20px;
+  margin:12px;
+  font-weight:bold;
+}
+#board {
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:4px;
+  width:min(94vw,420px);
+  aspect-ratio:1;
+  margin:15px auto;
+  background:#dce2ef;
+  padding:5px;
+  box-sizing:border-box;
+  border-radius:12px;
+}
+.cell {
+  background:white;
+  border-radius:5px;
+}
+.cell.filled {background:#638edb}
+#pieces {
+  display:flex;
+  justify-content:space-around;
+  margin:20px auto;
+  max-width:420px;
+}
+.piece {
+  display:grid;
+  gap:3px;
+  padding:8px;
+  border:2px solid transparent;
+  border-radius:8px;
+  cursor:pointer;
+}
+.piece.selected {border-color:#5877b8}
+.block {
+  width:23px;
+  height:23px;
+  border-radius:4px;
+  background:#ef995f;
+}
+button {
+  padding:13px 25px;
+  font-size:17px;
+  border:0;
+  border-radius:12px;
+  background:#5877b8;
+  color:white;
+}
+</style>
+</head>
+<body>
+<h1>🧩 外婆方块</h1>
+<div class="score">
+  分数：<span id="score">0</span>
+  <br>
+  最高分：<span id="best">0</span>
+</div>
+
+<div id="board"></div>
+<div id="pieces"></div>
+<p>先选择下面的方块，再点击棋盘放置。</p>
+<button onclick="restart()">重新开始</button>
+
+<script>
+const N=8;
+let board=Array.from({length:N},()=>Array(N).fill(0));
+let score=0;
+let best=Number(localStorage.getItem("grandmaBest")||0);
+let pieces=[];
+let selected=-1;
+
+const shapes=[
+ [[0,0]],
+ [[0,0],[1,0]],
+ [[0,0],[1,0],[2,0]],
+ [[0,0],[0,1],[0,2]],
+ [[0,0],[1,0],[0,1],[1,1]],
+ [[0,0],[1,0],[2,0],[0,1]],
+ [[0,0],[0,1],[1,1],[2,1]],
+ [[0,0],[1,0],[2,0],[1,1]],
+ [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]
+];
+
+function newPieces(){
+ pieces=Array.from({length:3},()=>({
+ shape:shapes[Math.floor(Math.random()*shapes.length)]
+ }));
+ selected=-1;
+ render();
+}
+
+function render(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("best").textContent=best;
+
+ const b=document.getElementById("board");
+ b.innerHTML="";
+ board.forEach((row,r)=>row.forEach((v,c)=>{
+  const cell=document.createElement("div");
+  cell.className="cell"+(v?" filled":"");
+  cell.onclick=()=>place(r,c);
+  b.appendChild(cell);
+ }));
+
+ const p=document.getElementById("pieces");
+ p.innerHTML="";
+ pieces.forEach((item,i)=>{
+  const el=document.createElement("div");
+  el.className="piece"+(selected===i?" selected":"");
+  const w=Math.max(...item.shape.map(x=>x[0]))+1;
+  const h=Math.max(...item.shape.map(x=>x[1]))+1;
+  el.style.gridTemplateColumns=`repeat(${w},23px)`;
+  el.style.gridTemplateRows=`repeat(${h},23px)`;
+  for(let j=0;j<w*h;j++){
+   const block=document.createElement("div");
+   if(item.shape.some(x=>x[0]===j%w&&x[1]===Math.floor(j/w))){
+    block.className="block";
+   }
+   el.appendChild(block);
+  }
+  el.onclick=()=>{selected=i;render();};
+  p.appendChild(el);
+ });
+}
+
+function place(r,c){
+ if(selected<0||!pieces[selected])return;
+ const shape=pieces[selected].shape;
+ if(!shape.every(([x,y])=>
+  r+y<N&&c+x<N&&!board[r+y][c+x]))return;
+
+ shape.forEach(([x,y])=>board[r+y][c+x]=1);
+ score+=shape.length;
+
+ let rows=[],cols=[];
+ for(let i=0;i<N;i++){
+  if(board[i].every(Boolean))rows.push(i);
+  if(board.every(row=>row[i]))cols.push(i);
+ }
+ rows.forEach(i=>board[i].fill(0));
+ cols.forEach(i=>board.forEach(row=>row[i]=0));
+ score+=(rows.length+cols.length)*N;
+
+ best=Math.max(best,score);
+ localStorage.setItem("grandmaBest",best);
+ pieces[selected]=null;
+ selected=-1;
+
+ if(pieces.every(x=>x===null))newPieces();
+ else {
+  render();
+  if(!canMove())setTimeout(()=>{
+   alert("游戏结束！本局分数："+score);
+  },100);
+ }
+ render();
+}
+
+function canMove(){
+ return pieces.some(piece=>piece&&
+  board.some((row,r)=>row.some((v,c)=>
+   piece.shape.every(([x,y])=>
+    r+y<N&&c+x<N&&!board[r+y][c+x])
+  ))
+ );
+}
+
+function restart(){
+ board=Array.from({length:N},()=>Array(N).fill(0));
+ score=0;
+ newPieces();
+}
+
+newPieces();
+</script>
+</body>
+</html>
